@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="School Lost & Found – Report, browse, and claim lost items at your school." />
+  <title>FindIt — School Lost &amp; Found</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- External Stylesheet -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- TensorFlow.js + MobileNet -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet" defer></script>
+</head>
+<body>
+
+  <!-- ===================== TOAST NOTIFICATION ===================== -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <header class="site-header" role="banner">
+    <nav class="nav-container" role="navigation" aria-label="Main navigation">
+      <div class="nav-brand" aria-label="FindIt home">
+        <span class="brand-icon" aria-hidden="true">◈</span>
+        <span class="brand-name">Find<em>It</em></span>
+      </div>
+
+      <!-- Desktop Nav Links -->
+      <ul class="nav-links" role="list">
+        <li><button class="nav-btn active" data-view="home" aria-current="page">Home</button></li>
+        <li><button class="nav-btn" data-view="submit">Report Found</button></li>
+        <li><button class="nav-btn" data-view="browse">Browse Items</button></li>
+      </ul>
+
+      <!-- Mobile Hamburger -->
+      <button class="hamburger" id="hamburgerBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu" role="menu" aria-label="Mobile navigation" hidden>
+      <button class="mobile-nav-btn" data-view="home" role="menuitem">Home</button>
+      <button class="mobile-nav-btn" data-view="submit" role="menuitem">Report Found Item</button>
+      <button class="mobile-nav-btn" data-view="browse" role="menuitem">Browse Lost Items</button>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main id="main-content" role="main">
+
+    <!-- =========================================================
+         VIEW A: HOME PAGE
+    ========================================================= -->
+    <section id="view-home" class="view active" aria-label="Home page">
+
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-bg-shapes" aria-hidden="true">
+          <div class="shape shape-1"></div>
+          <div class="shape shape-2"></div>
+          <div class="shape shape-3"></div>
+        </div>
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            School Lost &amp; Found Portal — 2025–2026
+          </div>
+          <h1 class="hero-title">
+            Lost something?<br />
+            <em>We'll help you find it.</em>
+          </h1>
+          <p class="hero-subtitle">
+            FindIt uses AI-powered item recognition to instantly tag and catalog found items — making it faster than ever to reunite students with their belongings.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-view="submit">Report a Found Item</button>
+            <button class="btn btn-ghost" data-view="browse">Browse Lost Items</button>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="visual-card vc1">
+            <span class="vc-icon">🎒</span>
+            <span class="vc-label">Backpack found</span>
+            <span class="vc-sub">Library · 2nd Floor</span>
+          </div>
+          <div class="visual-card vc2">
+            <span class="vc-icon">📱</span>
+            <span class="vc-label">Phone found</span>
+            <span class="vc-sub">Cafeteria · 1st Floor</span>
+          </div>
+          <div class="visual-card vc3">
+            <span class="vc-icon">🎧</span>
+            <span class="vc-label">Headphones found</span>
+            <span class="vc-sub">Gym · 1st Floor</span>
+          </div>
+          <div class="visual-card vc4">
+            <span class="vc-icon">💧</span>
+            <span class="vc-label">Water bottle found</span>
+            <span class="vc-sub">Hallway B · 2nd Floor</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- How It Works -->
+      <section class="section how-it-works" aria-labelledby="how-title">
+        <div class="section-inner">
+          <div class="section-header">
+            <span class="section-tag">Process</span>
+            <h2 id="how-title" class="section-title">How FindIt Works</h2>
+            <p class="section-desc">Three simple steps to reunite lost items with their owners.</p>
+          </div>
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-num" aria-hidden="true">01</div>
+              <div class="step-icon" aria-hidden="true">📸</div>
+              <h3 class="step-title">Photograph &amp; Submit</h3>
+              <p class="step-desc">A staff member or student photographs the found item and submits it through our form. Our AI engine instantly identifies and tags the item.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num" aria-hidden="true">02</div>
+              <div class="step-icon" aria-hidden="true">🔍</div>
+              <h3 class="step-title">Browse &amp; Search</h3>
+              <p class="step-desc">Students browse the public listing board, search by keyword, or filter by category to find their missing item quickly.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num" aria-hidden="true">03</div>
+              <div class="step-icon" aria-hidden="true">✅</div>
+              <h3 class="step-title">Verify &amp; Claim</h3>
+              <p class="step-desc">Submit a claim request with your Student ID and a brief description to verify ownership. Staff confirm and return the item to you.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Metrics Dashboard -->
+      <section class="section metrics-section" aria-labelledby="metrics-title">
+        <div class="section-inner">
+          <div class="section-header">
+            <span class="section-tag">Admin Dashboard</span>
+            <h2 id="metrics-title" class="section-title">Quick Metrics Overview</h2>
+            <p class="section-desc">Live statistics for administrators and staff.</p>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card mc-blue">
+              <div class="metric-icon" aria-hidden="true">📦</div>
+              <div class="metric-body">
+                <div class="metric-value" id="metric-reported">0</div>
+                <div class="metric-label">Items Reported</div>
+              </div>
+              <div class="metric-trend trend-up" aria-label="Trending up">↑ 12%</div>
+            </div>
+            <div class="metric-card mc-green">
+              <div class="metric-icon" aria-hidden="true">🎉</div>
+              <div class="metric-body">
+                <div class="metric-value" id="metric-reclaimed">0</div>
+                <div class="metric-label">Items Reclaimed</div>
+              </div>
+              <div class="metric-trend trend-up" aria-label="Trending up">↑ 8%</div>
+            </div>
+            <div class="metric-card mc-amber">
+              <div class="metric-icon" aria-hidden="true">🕐</div>
+              <div class="metric-body">
+                <div class="metric-value" id="metric-active">0</div>
+                <div class="metric-label">Active Listings</div>
+              </div>
+              <div class="metric-trend trend-neutral" aria-label="No change">— Steady</div>
+            </div>
+            <div class="metric-card mc-purple">
+              <div class="metric-icon" aria-hidden="true">📋</div>
+              <div class="metric-body">
+                <div class="metric-value" id="metric-claims">0</div>
+                <div class="metric-label">Pending Claims</div>
+              </div>
+              <div class="metric-trend trend-down" aria-label="Trending down">↓ 3%</div>
+            </div>
+          </div>
+
+          <!-- Recent Activity Table -->
+          <div class="activity-table-wrap">
+            <h3 class="activity-title">Recent Activity</h3>
+            <table class="activity-table" aria-label="Recent lost and found activity">
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Location</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="activity-tbody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </section><!-- /view-home -->
+
+
+    <!-- =========================================================
+         VIEW B: SUBMIT FOUND ITEM PAGE
+    ========================================================= -->
+    <section id="view-submit" class="view" aria-label="Submit found item page" hidden>
+      <div class="page-header">
+        <div class="page-header-inner">
+          <span class="section-tag">Report</span>
+          <h1 class="page-title">Submit a Found Item</h1>
+          <p class="page-subtitle">Fill in the details below. Our AI will auto-tag the item from your photo.</p>
+          <div class="ai-status" id="aiStatus" role="status" aria-live="polite">
+            <span class="ai-dot loading" aria-hidden="true"></span>
+            <span class="ai-text">Loading AI Engine…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-layout">
+
+        <!-- Left: Form -->
+        <div class="submit-form-wrap">
+          <form id="submitForm" class="submit-form" novalidate aria-label="Found item submission form">
+
+            <!-- Photo Upload Dropzone -->
+            <fieldset class="form-group dropzone-group">
+              <legend class="form-label">Item Photo <span class="required" aria-label="required">*</span></legend>
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Click or drag and drop to upload item photo">
+                <input type="file" id="photoInput" name="photo" accept="image/*" class="sr-only" aria-label="Upload item photo" />
+                <div class="dropzone-idle" id="dropzoneIdle">
+                  <div class="dz-icon" aria-hidden="true">📁</div>
+                  <p class="dz-text">Drag &amp; drop an image here</p>
+                  <p class="dz-subtext">or click to browse · JPG, PNG, WEBP</p>
+                </div>
+                <div class="dropzone-preview" id="dropzonePreview" hidden>
+                  <img id="previewImg" src="" alt="Uploaded item preview" class="preview-img" />
+                  <div class="ai-overlay" id="aiOverlay" hidden aria-label="AI processing image" role="status">
+                    <div class="ai-spinner" aria-hidden="true"></div>
+                    <p>Analyzing image…</p>
+                  </div>
+                  <button type="button" class="remove-photo" id="removePhoto" aria-label="Remove uploaded photo">✕</button>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Auto-Filled Fields Row -->
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="itemName">
+                  Item Name / AI Label
+                  <span class="ai-badge" aria-label="AI auto-filled">AI</span>
+                </label>
+                <input type="text" id="itemName" name="itemName" class="form-input" placeholder="Awaiting AI scan…" aria-describedby="itemName-hint" />
+                <span id="itemName-hint" class="input-hint">Auto-filled by AI after photo upload.</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="category">Category <span class="required" aria-label="required">*</span></label>
+                <select id="category" name="category" class="form-input form-select" required>
+                  <option value="">Select a category…</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Clothing">Clothing</option>
+                  <option value="Accessories">Accessories</option>
+                  <option value="Books & Supplies">Books &amp; Supplies</option>
+                  <option value="Water Bottles">Water Bottles</option>
+                  <option value="Sports & Gym">Sports &amp; Gym</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="dateFound">
+                  Date Found
+                  <span class="ai-badge" aria-label="Auto-filled">Auto</span>
+                </label>
+                <input type="date" id="dateFound" name="dateFound" class="form-input" readonly aria-describedby="dateFound-hint" />
+                <span id="dateFound-hint" class="input-hint">Auto-set from your device clock.</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="timeFound">
+                  Time Found
+                  <span class="ai-badge" aria-label="Auto-filled">Auto</span>
+                </label>
+                <input type="time" id="timeFound" name="timeFound" class="form-input" readonly aria-describedby="timeFound-hint" />
+                <span id="timeFound-hint" class="input-hint">Auto-set from your device clock.</span>
+              </div>
+            </div>
+
+            <!-- Location from Map -->
+            <div class="form-group">
+              <label class="form-label" for="locationFound">
+                Location Found
+                <span class="ai-badge" aria-label="Selected from map">Map</span>
+              </label>
+              <input type="text" id="locationFound" name="locationFound" class="form-input" placeholder="Click a room on the map →" readonly aria-describedby="location-hint" />
+              <span id="location-hint" class="input-hint">Click a zone on the floor map to auto-fill location.</span>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+              <label class="form-label" for="description">Additional Description <span class="required" aria-label="required">*</span></label>
+              <textarea id="description" name="description" class="form-input form-textarea" rows="4" required placeholder="Describe any identifying features, color, brand, condition…" aria-required="true"></textarea>
+            </div>
+
+            <!-- Contact Email -->
+            <div class="form-group">
+              <label class="form-label" for="contactEmail">Your Contact Email <span class="required" aria-label="required">*</span></label>
+              <input type="email" id="contactEmail" name="contactEmail" class="form-input" required placeholder="you@school.edu" aria-required="true" />
+            </div>
+
+            <div class="form-actions">
+              <button type="reset" class="btn btn-ghost" id="resetFormBtn">Clear Form</button>
+              <button type="submit" class="btn btn-primary">Submit Found Item</button>
+            </div>
+
+          </form>
+        </div><!-- /submit-form-wrap -->
+
+        <!-- Right: Floor Map -->
+        <div class="map-panel" aria-label="Interactive school floor map">
+          <div class="map-header">
+            <h2 class="map-title">School Map</h2>
+            <div class="floor-toggle" role="group" aria-label="Select floor">
+              <button class="floor-btn active" id="floor1Btn" data-floor="1" aria-pressed="true">1st Floor</button>
+              <button class="floor-btn" id="floor2Btn" data-floor="2" aria-pressed="false">2nd Floor</button>
+            </div>
+          </div>
+
+          <!-- Floor 1 Map -->
+          <div class="floor-map" id="map-floor-1" aria-label="First floor map">
+            <svg viewBox="0 0 400 340" xmlns="http://www.w3.org/2000/svg" class="school-svg" role="img" aria-label="Interactive first floor school map">
+              <!-- Outer walls -->
+              <rect x="10" y="10" width="380" height="320" rx="4" ry="4" class="svg-wall" />
+              <!-- Main hallway horizontal -->
+              <rect x="10" y="155" width="380" height="30" class="svg-hallway" />
+              <!-- Vertical hallway -->
+              <rect x="190" y="10" width="30" height="320" class="svg-hallway" />
+
+              <!-- 1F Rooms -->
+              <g class="map-zone" data-location="Classroom 101 · 1st Floor" tabindex="0" role="button" aria-label="Classroom 101">
+                <rect x="20" y="20" width="80" height="125" rx="3" class="svg-room" />
+                <text x="60" y="72" class="svg-label">Room</text>
+                <text x="60" y="87" class="svg-label">101</text>
+              </g>
+              <g class="map-zone" data-location="Classroom 102 · 1st Floor" tabindex="0" role="button" aria-label="Classroom 102">
+                <rect x="110" y="20" width="70" height="125" rx="3" class="svg-room" />
+                <text x="145" y="72" class="svg-label">Room</text>
+                <text x="145" y="87" class="svg-label">102</text>
+              </g>
+              <g class="map-zone" data-location="Cafeteria · 1st Floor" tabindex="0" role="button" aria-label="Cafeteria">
+                <rect x="230" y="20" width="150" height="125" rx="3" class="svg-room svg-special" />
+                <text x="305" y="72" class="svg-label svg-label-special">Cafeteria</text>
+              </g>
+              <g class="map-zone" data-location="Gymnasium · 1st Floor" tabindex="0" role="button" aria-label="Gymnasium">
+                <rect x="20" y="195" width="160" height="125" rx="3" class="svg-room svg-gym" />
+                <text x="100" y="252" class="svg-label svg-label-special">Gymnasium</text>
+              </g>
+              <g class="map-zone" data-location="Classroom 103 · 1st Floor" tabindex="0" role="button" aria-label="Classroom 103">
+                <rect x="230" y="195" width="70" height="60" rx="3" class="svg-room" />
+                <text x="265" y="220" class="svg-label">Room</text>
+                <text x="265" y="235" class="svg-label">103</text>
+              </g>
+              <g class="map-zone" data-location="Main Office · 1st Floor" tabindex="0" role="button" aria-label="Main Office">
+                <rect x="310" y="195" width="70" height="60" rx="3" class="svg-room svg-office" />
+                <text x="345" y="220" class="svg-label">Main</text>
+                <text x="345" y="235" class="svg-label">Office</text>
+              </g>
+              <g class="map-zone" data-location="Restrooms · 1st Floor" tabindex="0" role="button" aria-label="Restrooms">
+                <rect x="230" y="265" width="70" height="55" rx="3" class="svg-room" />
+                <text x="265" y="296" class="svg-label">Restrooms</text>
+              </g>
+              <g class="map-zone" data-location="Storage / Lost & Found Office · 1st Floor" tabindex="0" role="button" aria-label="Lost and Found Office">
+                <rect x="310" y="265" width="70" height="55" rx="3" class="svg-room svg-lf" />
+                <text x="345" y="288" class="svg-label">L&amp;F</text>
+                <text x="345" y="303" class="svg-label">Office</text>
+              </g>
+
+              <!-- Compass -->
+              <text x="370" y="340" class="svg-compass" aria-hidden="true">N↑</text>
+            </svg>
+          </div>
+
+          <!-- Floor 2 Map -->
+          <div class="floor-map" id="map-floor-2" aria-label="Second floor map" hidden>
+            <svg viewBox="0 0 400 340" xmlns="http://www.w3.org/2000/svg" class="school-svg" role="img" aria-label="Interactive second floor school map">
+              <rect x="10" y="10" width="380" height="320" rx="4" ry="4" class="svg-wall" />
+              <rect x="10" y="155" width="380" height="30" class="svg-hallway" />
+              <rect x="190" y="10" width="30" height="320" class="svg-hallway" />
+
+              <g class="map-zone" data-location="Classroom 201 · 2nd Floor" tabindex="0" role="button" aria-label="Classroom 201">
+                <rect x="20" y="20" width="80" height="125" rx="3" class="svg-room" />
+                <text x="60" y="72" class="svg-label">Room</text>
+                <text x="60" y="87" class="svg-label">201</text>
+              </g>
+              <g class="map-zone" data-location="Classroom 202 · 2nd Floor" tabindex="0" role="button" aria-label="Classroom 202">
+                <rect x="110" y="20" width="70" height="125" rx="3" class="svg-room" />
+                <text x="145" y="72" class="svg-label">Room</text>
+                <text x="145" y="87" class="svg-label">202</text>
+              </g>
+              <g class="map-zone" data-location="Library · 2nd Floor" tabindex="0" role="button" aria-label="Library">
+                <rect x="230" y="20" width="150" height="125" rx="3" class="svg-room svg-special" />
+                <text x="305" y="75" class="svg-label svg-label-special">Library</text>
+              </g>
+              <g class="map-zone" data-location="Computer Lab · 2nd Floor" tabindex="0" role="button" aria-label="Computer Lab">
+                <rect x="20" y="195" width="160" height="125" rx="3" class="svg-room svg-gym" />
+                <text x="100" y="252" class="svg-label svg-label-special">Computer Lab</text>
+              </g>
+              <g class="map-zone" data-location="Classroom 203 · 2nd Floor" tabindex="0" role="button" aria-label="Classroom 203">
+                <rect x="230" y="195" width="70" height="60" rx="3" class="svg-room" />
+                <text x="265" y="220" class="svg-label">Room</text>
+                <text x="265" y="235" class="svg-label">203</text>
+              </g>
+              <g class="map-zone" data-location="Classroom 204 · 2nd Floor" tabindex="0" role="button" aria-label="Classroom 204">
+                <rect x="310" y="195" width="70" height="60" rx="3" class="svg-room" />
+                <text x="345" y="220" class="svg-label">Room</text>
+                <text x="345" y="235" class="svg-label">204</text>
+              </g>
+              <g class="map-zone" data-location="Art Room · 2nd Floor" tabindex="0" role="button" aria-label="Art Room">
+                <rect x="230" y="265" width="70" height="55" rx="3" class="svg-room svg-lf" />
+                <text x="265" y="296" class="svg-label">Art Room</text>
+              </g>
+              <g class="map-zone" data-location="Teacher Lounge · 2nd Floor" tabindex="0" role="button" aria-label="Teacher Lounge">
+                <rect x="310" y="265" width="70" height="55" rx="3" class="svg-room svg-office" />
+                <text x="345" y="288" class="svg-label">Teacher</text>
+                <text x="345" y="303" class="svg-label">Lounge</text>
+              </g>
+
+              <text x="370" y="340" class="svg-compass" aria-hidden="true">N↑</text>
+            </svg>
+          </div>
+
+          <p class="map-hint" aria-live="polite" id="mapHint">Click any room to set the found location.</p>
+        </div><!-- /map-panel -->
+
+      </div><!-- /submit-layout -->
+    </section><!-- /view-submit -->
+
+
+    <!-- =========================================================
+         VIEW C: BROWSE LOST ITEMS PAGE
+    ========================================================= -->
+    <section id="view-browse" class="view" aria-label="Browse lost items page" hidden>
+      <div class="page-header">
+        <div class="page-header-inner">
+          <span class="section-tag">Browse</span>
+          <h1 class="page-title">Browse Found Items</h1>
+          <p class="page-subtitle">Search the catalog to find your lost belongings.</p>
+        </div>
+      </div>
+
+      <!-- Search + Filters -->
+      <div class="browse-controls" role="search">
+        <div class="search-wrap">
+          <label for="searchInput" class="sr-only">Search items</label>
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="searchInput" class="search-input" placeholder="Search by name, description, or location…" aria-label="Search lost items" />
+        </div>
+        <div class="filter-chips" role="group" aria-label="Filter by category">
+          <button class="chip active" data-filter="All">All</button>
+          <button class="chip" data-filter="Electronics">Electronics</button>
+          <button class="chip" data-filter="Clothing">Clothing</button>
+          <button class="chip" data-filter="Accessories">Accessories</button>
+          <button class="chip" data-filter="Books & Supplies">Books &amp; Supplies</button>
+          <button class="chip" data-filter="Water Bottles">Water Bottles</button>
+          <button class="chip" data-filter="Sports & Gym">Sports &amp; Gym</button>
+          <button class="chip" data-filter="Other">Other</button>
+        </div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="results-meta" aria-live="polite" aria-atomic="true">
+        <span id="resultsCount">Showing all items</span>
+      </div>
+
+      <!-- Item Grid -->
+      <div class="items-grid" id="itemsGrid" role="list" aria-label="Found items listing">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState" hidden aria-live="polite">
+        <div class="empty-icon" aria-hidden="true">🔎</div>
+        <h3>No items found</h3>
+        <p>Try adjusting your search or filter criteria.</p>
+      </div>
+
+    </section><!-- /view-browse -->
+
+  </main><!-- /main-content -->
+
+
+  <!-- ===================== CLAIM MODAL ===================== -->
+  <div class="modal-overlay" id="claimModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc" hidden>
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose" aria-label="Close modal">✕</button>
+
+      <div class="modal-split">
+        <!-- Left: Item Details -->
+        <div class="modal-item-detail">
+          <div class="modal-img-wrap">
+            <img id="modalImg" src="" alt="" class="modal-img" />
+            <div class="modal-category-tag" id="modalCategory"></div>
+          </div>
+          <div class="modal-meta">
+            <h2 id="modalTitle" class="modal-item-name"></h2>
+            <p id="modalDesc" class="modal-item-desc"></p>
+            <dl class="modal-details">
+              <dt>Date Found</dt>
+              <dd id="modalDate"></dd>
+              <dt>Time Found</dt>
+              <dd id="modalTime"></dd>
+              <dt>Location</dt>
+              <dd id="modalLocation"></dd>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Right: Claim Form -->
+        <div class="modal-claim-form">
+          <h3 class="claim-form-title">Submit a Claim Request</h3>
+          <p class="claim-form-desc">Provide your details for verification. Staff will contact you within 1 school day.</p>
+
+          <form id="claimForm" novalidate aria-label="Item claim form">
+            <div class="form-group">
+              <label class="form-label" for="claimName">Full Name <span class="required" aria-label="required">*</span></label>
+              <input type="text" id="claimName" name="claimName" class="form-input" required placeholder="Your full name" aria-required="true" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="claimStudentId">Student ID <span class="required" aria-label="required">*</span></label>
+              <input type="text" id="claimStudentId" name="claimStudentId" class="form-input" required placeholder="e.g. STU-2025-XXXX" aria-required="true" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="claimEmail">Email Address <span class="required" aria-label="required">*</span></label>
+              <input type="email" id="claimEmail" name="claimEmail" class="form-input" required placeholder="you@school.edu" aria-required="true" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="claimVerify">Verification Description <span class="required" aria-label="required">*</span></label>
+              <textarea id="claimVerify" name="claimVerify" class="form-input form-textarea" rows="3" required placeholder="Describe a unique feature only the owner would know…" aria-required="true"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Submit Claim Request</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-icon" aria-hidden="true">◈</span>
+        <span class="brand-name">Find<em>It</em></span>
+      </div>
+      <p class="footer-copy">© 2025–2026 FindIt School Lost &amp; Found · Built for FBLA Website Coding &amp; Development</p>
+      <p class="footer-tech">Powered by TensorFlow.js · MobileNet AI</p>
+    </div>
+  </footer>
+
+  <!-- App JavaScript (loaded after DOM) -->
+  <script src="app.js"></script>
+</body>
+</html>
